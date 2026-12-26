@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rodokmen — Souček &amp; Volák–Semrád (18.–20. století)</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-soft: #f0eee8;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #ddd7cc;
+      --accent: #2c5282;
+      --accent-soft: #e6eef8;
+      --confirmed: #1f6f4a;
+      --confirmed-bg: #edf7f1;
+      --candidate: #b45309;
+      --candidate-bg: #fef6e7;
+      --context: #64748b;
+      --context-bg: #f1f5f9;
+      --soucek: #2b6cb0;
+      --kahoun: #7c3aed;
+      --volak: #1f6f4a;
+      --semrad: #c2410c;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #121316;
+      --surface: #1b1d22;
+      --surface-soft: #24272e;
+      --text: #f3f1ec;
+      --muted: #a8a29e;
+      --border: #323640;
+      --accent: #7aa7e0;
+      --accent-soft: #1e2a3a;
+      --confirmed: #52c48c;
+      --confirmed-bg: #142a21;
+      --candidate: #f5b942;
+      --candidate-bg: #2e2412;
+      --context: #94a3b8;
+      --context-bg: #1f242d;
+      --soucek: #60a5fa;
+      --kahoun: #a78bfa;
+      --volak: #4ade80;
+      --semrad: #fb923c;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--surface-soft); padding: 1px 5px; border-radius: 4px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 18px 48px; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+    h1 { margin: 4px 0 6px; font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; font-size: 14px; color: var(--muted); max-width: 720px; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+      font-size: 12px; box-shadow: var(--shadow);
+    }
+    .stat-pill span { display: block; color: var(--muted); font-size: 11px; }
+    .stat-pill strong { font-size: 13px; }
+    button.theme-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button.theme-btn:hover { border-color: var(--accent); }
+
+    .legend-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 18px; font-size: 12px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; border: 1px solid transparent;
+    }
+    .badge-confirmed { background: var(--confirmed-bg); color: var(--confirmed); border-color: color-mix(in srgb, var(--confirmed) 35%, transparent); }
+    .badge-candidate { background: var(--candidate-bg); color: var(--candidate); border-color: color-mix(in srgb, var(--candidate) 45%, transparent); border-style: dashed; }
+    .badge-context   { background: var(--context-bg); color: var(--context); border-color: color-mix(in srgb, var(--context) 35%, transparent); }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    [data-theme="dark"] .tab-btn.active { color: #0f172a; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-tree {
+      display: grid; grid-template-columns: 1fr 340px; gap: 18px; align-items: start;
+    }
+    @media (max-width: 980px) { .grid-tree { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow);
+    }
+    .branch-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px;
+    }
+    @media (max-width: 720px) { .branch-grid { grid-template-columns: 1fr; } }
+
+    .branch-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface-soft);
+    }
+    .branch-title {
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .gen-row { margin-bottom: 10px; }
+    .gen-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .node-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .node-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) { .node-grid-2 { grid-template-columns: 1fr; } }
+
+    .person-btn {
+      width: 100%; text-align: left; background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 11px;
+      cursor: pointer; transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .person-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .person-btn.selected { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+    .person-btn.status-confirmed { border-left: 4px solid var(--confirmed); }
+    .person-btn.status-candidate { border-left: 4px solid var(--candidate); border-style: dashed; border-left-style: solid; }
+    .person-btn.status-context   { border-left: 4px solid var(--context); opacity: 0.9; }
+    .p-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .p-sub  { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .p-meta { font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .connector-down {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11px; color: var(--muted); margin: 4px 0 6px;
+    }
+    .connector-down.dashed { color: var(--candidate); font-weight: 600; }
+
+    aside.detail {
+      position: sticky; top: 16px;
+    }
+    .detail h2 { margin: 6px 0 2px; font-size: 19px; }
+    .detail dl { margin: 14px 0 0; font-size: 13px; }
+    .detail dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .detail dd { margin: 2px 0 0; }
+    .note-box {
+      margin-top: 14px; padding: 11px 12px; border-radius: 10px;
+      background: var(--surface-soft); border: 1px solid var(--border); font-size: 12.5px; color: var(--muted);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-soft); position: sticky; top: 0; }
+    tr:hover td { background: var(--surface-soft); cursor: pointer; }
+    .table-wrap { overflow-x: auto; max-height: 70vh; }
+
+    .search-input {
+      width: 100%; max-width: 340px; padding: 8px 12px; font-size: 13px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+
+    .source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .source-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .source-card h3 { margin: 0 0 8px; font-size: 14px; }
+    .source-card ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+    .source-card li { margin-bottom: 5px; }
+
+    .req-pre {
+      white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-top: 8px;
+    }
+    .copy-btn {
+      font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid transparent; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+
+    footer {
+      margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    /* Mode switcher + scrollable branching bubble tree */
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .mode-group { display: inline-flex; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 3px; }
+    .mode-btn {
+      background: transparent; color: var(--muted); border: none; border-radius: 7px;
+      padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+    .zoom-group { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .zoom-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .zoom-btn:hover { border-color: var(--accent); }
+    .bubble-scroll {
+      overflow: auto; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--bg); max-height: 78vh; padding: 18px;
+    }
+    .bubble-canvas {
+      position: relative; transform-origin: top left;
+    }
+    .bubble-node {
+      position: absolute; width: 214px; padding: 9px 12px; border-radius: 18px;
+      background: var(--surface); color: var(--text); border: 2px solid var(--border);
+      box-shadow: var(--shadow); cursor: pointer; text-align: left;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .bubble-node:hover { border-color: var(--accent); }
+    .bubble-node.selected { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent); }
+    .bubble-node.status-confirmed { border-color: var(--confirmed); }
+    .bubble-node.status-candidate { border-color: var(--candidate); border-style: dashed; background: var(--candidate-bg); }
+    .bubble-node.status-context   { border-color: var(--context); border-style: dotted; background: var(--context-bg); }
+    .bubble-node .bn-role { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .bubble-node .bn-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+    .bubble-node .bn-sub  { font-size: 11px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+    .bubble-svg { position: absolute; inset: 0; pointer-events: none; }
+    .hidden-view { display: none !important; }
+
+    @media print {
+      .tabs, .header-actions button, .search-input, .copy-btn { display: none !important; }
+      .panel { display: block !important; page-break-inside: avoid; margin-bottom: 20px; }
+      aside.detail { display: none !important; }
+      .grid-tree { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Rodinná kronika &amp; genealogický rozrod &bull; 18.–20. století</div>
+        <h1>Rodokmen Souček &amp; Volák–Semrád</h1>
+        <p class="subtitle">
+          Kompletní sdílitelný přehled všech <strong>4 potvrzených generací</strong> i navazujících <strong>archivních a domnělých linií</strong>
+          až do ~40. let 18. století. Z důvodu ochrany soukromí žijících osob neobsahuje stránka rodná čísla ani skeny osobních dokladů.
+        </p>
+      </div>
+      <div class="header-actions">
+        <div class="stat-pill"><span>Rozsah let</span><strong>cca 1745 – 1983</strong></div>
+        <div class="stat-pill"><span>Nejhlubší větve</span><strong>8–9 gen. (Volák, Kahoun)</strong></div>
+        <div class="stat-pill"><span>Prověřené zdroje</span><strong>3 RL + 15+ matrik</strong></div>
+        <button class="theme-btn" id="themeToggle" type="button">Tmavý režim</button>
+      </div>
+    </header>
+
+    <div class="legend-bar">
+      <strong>Legenda spolehlivosti spojek:</strong>
+      <span class="badge badge-confirmed">● Potvrzeno (RL / matriční sken)</span>
+      <span class="badge badge-candidate">◌ Domnělá / silná kandidátská spojka (k ověření)</span>
+      <span class="badge badge-context">○ Regionální kontext (neprokázané příbuzenství)</span>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tree">Celý rodový strom</button>
+      <button class="tab-btn" data-tab="table">Seznam všech osob</button>
+      <button class="tab-btn" data-tab="sources">Prameny &amp; ověřené archivy</button>
+      <button class="tab-btn" data-tab="requests">Žádosti pro matriky</button>
+    </nav>
+
+    <!-- TAB 1: TREE -->
+    <section id="tab-tree" class="panel active">
+      <div class="grid-tree">
+        <div class="card" style="min-width:0;">
+          <div class="mode-bar">
+            <div class="mode-group">
+              <button class="mode-btn active" data-mode="bubbles" type="button">Bubliny s rozdvojením</button>
+              <button class="mode-btn" data-mode="compact" type="button">Přehled větví</button>
+            </div>
+            <div class="zoom-group" id="zoomControls">
+              <span>Měřítko:</span>
+              <button class="zoom-btn" id="zoomOut" type="button">−</button>
+              <span id="zoomLabel" style="min-width:38px;text-align:center;font-weight:600;color:var(--text);">90%</span>
+              <button class="zoom-btn" id="zoomIn" type="button">+</button>
+              <button class="zoom-btn" id="zoomReset" type="button">100%</button>
+            </div>
+          </div>
+
+          <!-- BUBBLE PEDIGREE VIEW -->
+          <div id="mode-bubbles">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+              Každá bublina se rozdvojuje směrem doprava na <strong>otce</strong> (horní větev) a <strong>matku</strong> (dolní větev). Klikněte na libovolnou bublinu pro podrobnosti.
+            </div>
+            <div class="bubble-scroll" id="bubbleScroll">
+              <div class="bubble-canvas" id="bubbleCanvas">
+                <svg class="bubble-svg" id="bubbleSvg" aria-hidden="true"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPACT BRANCHES VIEW -->
+          <div id="mode-compact" class="hidden-view">
+          <!-- Gen 1 -->
+          <div class="gen-row">
+            <div class="gen-label">1. generace — Sourozenci (Liberec)</div>
+            <div class="node-grid-2" id="gen1-nodes"></div>
+          </div>
+          <div class="connector-down">▲ rodiče (potvrzeno rodnými listy)</div>
+
+          <!-- Gen 2 -->
+          <div class="gen-row">
+            <div class="gen-label">2. generace — Rodiče</div>
+            <div class="node-grid-2" id="gen2-nodes"></div>
+          </div>
+          <div class="connector-down">▲ prarodiče (potvrzeno rodnými listy)</div>
+
+          <!-- Gen 3 -->
+          <div class="gen-row">
+            <div class="gen-label">3. generace — Prarodiče</div>
+            <div class="node-grid-2" id="gen3-nodes"></div>
+          </div>
+
+          <!-- 4 Branches extending upwards/backwards -->
+          <div class="branch-grid">
+            <!-- Branch: Souček / Ryba -->
+            <div class="branch-box">
+              <div class="branch-title"><span class="dot" style="background:var(--soucek)"></span>Větev Souček &amp; Ryba (Plotiště nad Labem)</div>
+              <div id="branch-soucek"></div>
+            </div>
+
+            <!-- Branch: Kahoun / Horálek -->
+            <div class="branch-box">
+              <div class="branch-title"><span class="dot" style="background:var(--kahoun)"></span>Větev Kahoun &amp; Horálek (Louňovice pod Blaníkem)</div>
+              <div id="branch-kahoun"></div>
+            </div>
+
+            <!-- Branch: Volák / Koloc -->
+            <div class="branch-box">
+              <div class="branch-title"><span class="dot" style="background:var(--volak)"></span>Větev Volák &amp; Koloc (Čistá u Mladé Boleslavi)</div>
+              <div id="branch-volak"></div>
+            </div>
+
+            <!-- Branch: Semrád / Rožník -->
+            <div class="branch-box">
+              <div class="branch-title"><span class="dot" style="background:var(--semrad)"></span>Větev Semrád &amp; Rožník (Dolná Súča, okr. Trenčín)</div>
+              <div id="branch-semrad"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Detail Sidebar -->
+        <aside class="card detail" id="detail-panel"></aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: TABLE -->
+    <section id="tab-table" class="panel">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <input id="searchInput" class="search-input" type="search" placeholder="Hledat jméno, obec, rok, větev..." />
+          <span style="font-size:12px;color:var(--muted)" id="tableCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Gen.</th>
+                <th>Jméno a příjmení</th>
+                <th>Větev</th>
+                <th>Stav</th>
+                <th>Data</th>
+                <th>Místo / adresa</th>
+                <th>Zdroj</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SOURCES -->
+    <section id="tab-sources" class="panel">
+      <div class="source-grid">
+        <div class="source-card">
+          <h3>Plotiště nad Labem — Souček / Ryba (4 prověřené knihy)</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin:0;">
+            Všechny hlavní matriky oddaných v Plotištích a civilním HK byly projity bez nálezu sňatku <em>František Souček &amp; Marie Rybová</em> — sňatek tedy proběhl pravděpodobně v domovské farnosti nevěsty nebo v řk. farnosti Hradec Králové.
+          </p>
+          <ul>
+            <li><strong><code>sign-9716</code> (CČSH index O, 1921–1943):</strong> prověřena písmena R a S — nenalezeno.</li>
+            <li><strong><code>sign-6659</code> (civilní O, 10. 1873–9. 1919):</strong> prověřeny roky 1910–9. 1919 (skeny 28–45) — nenalezeno.</li>
+            <li><strong><code>129-8107</code> (řk. O Plotiště, 1902–6. 1932):</strong> prověřeny roky 1911–1. 1925 (skeny 70–157) — nenalezeno. <a href="https://aron.vychodoceskearchivy.cz/apu/1a285548-e925-4644-a81f-0362a8778bf3" target="_blank" rel="noopener">ARON ↗</a></li>
+            <li><strong><code>sign-8110</code> (civilní O HK, 7. 1919–8. 1924):</strong> prověřeno <strong>100 % knihy</strong> (skeny 2–219) — nenalezeno. <a href="https://aron.vychodoceskearchivy.cz/apu/6dfd2e03-ced6-41df-88ff-d39ecb778f3a" target="_blank" rel="noopener">ARON ↗</a></li>
+            <li><strong>Sčítání lidu 1921 (Plotiště):</strong> online ZIP balíčky <a href="https://storage.vychodoceskearchivy.cz/scitani/6/CZ_225101010_01935_6VHYBJFH_plotiste-1921-1.zip" target="_blank" rel="noopener">čp. 1–100</a> · <a href="https://storage.vychodoceskearchivy.cz/scitani/5/CZ_225101010_01935_5N3QWVGH_plotiste-1921-2.zip" target="_blank" rel="noopener">101–190</a> · <a href="https://storage.vychodoceskearchivy.cz/scitani/Y/CZ_225101010_01935_YFTC4XEI_plotiste-1921-3.zip" target="_blank" rel="noopener">191–273</a></li>
+          </ul>
+        </div>
+        <div class="source-card">
+          <h3>Louňovice pod Blaníkem — Kahoun (SOA Praha)</h3>
+          <ul>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8181/67" target="_blank" rel="noopener">Louňovice 18, sken 67</a> — index N: <strong>Marie Kahounová</strong> (*6. 12. 1924, čp. 35, Tom. IX, fol. 339).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8181/65" target="_blank" rel="noopener">Louňovice 18, sken 65</a> — index N: <strong>František Kahoun</strong> (*28. 1. 1897, čp. 35, Tom. IX, fol. 128).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8179/161" target="_blank" rel="noopener">Louňovice 16, sken 161</a> — sňatek 15. 6. 1886 (Antonín Kahoun &amp; Františka Studničková).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8172/174" target="_blank" rel="noopener">Louňovice 08, sken 174</a> — narození Antonína Kahouna (*29. 10. 1856).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8174/105" target="_blank" rel="noopener">Louňovice 10, sken 105</a> — sňatek 31. 5. 1853 (Antonín Kahoun &amp; Kateřina Šimonová).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8170/58" target="_blank" rel="noopener">Louňovice 06, sken 58</a> — narození Antonína Kahouna (*15. 10. 1820).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/8168/96" target="_blank" rel="noopener">Louňovice 04, sken 96</a> — sňatek 21. 11. 1797 (Václav Kahoun &amp; Kateřina Ondráková/Oudráková?).</li>
+          </ul>
+        </div>
+        <div class="source-card">
+          <h3>Čistá u Mladé Boleslavi — Volák (SOA Praha)</h3>
+          <ul>
+            <li><a href="https://ebadatelna.soapraha.cz/d/3778/262" target="_blank" rel="noopener">Bělá pod Bezdězem 14, sken 262</a> — narození <strong>Václava Františka Voláka</strong> (*8. 11. 1902, Čistá 41).</li>
+            <li><a href="https://everystone.co/graves/615450/vaclav-volak" target="_blank" rel="noopener">EveryStone #615450</a> — hrob v Čisté: Václav Volák (8. 11. 1902 – 29. 5. 1946) a Božena Volaková (17. 5. 1911 – 17. 1. 1997).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/3778/118" target="_blank" rel="noopener">Bělá pod Bezdězem 14, sken 118</a> — narození Václava Voláka (*2. 9. 1857, Čistá 41).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/3785/38" target="_blank" rel="noopener">Bělá pod Bezdězem 21, sken 38</a> — sňatek 29. 1. 1856 (Jan Volák &amp; Anna Dlouhá).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/3778/46" target="_blank" rel="noopener">Bělá pod Bezdězem 14, sken 46</a> — narození Jana Nepomuka Voláka (*14. 3. 1819, Čistá 33).</li>
+            <li><a href="https://ebadatelna.soapraha.cz/d/14863/75" target="_blank" rel="noopener">Bělá pod Bezdězem 36, sken 75</a> — index: <em>Volák Zdeněk, Čistá VI., str. 85</em> (1937).</li>
+          </ul>
+        </div>
+        <div class="source-card">
+          <h3>Dolná Súča, okr. Trenčín — sčítání 1930</h3>
+          <ul>
+            <li><a href="https://slovakiana.sk/scitacie-harky?page=1&lm=0&filter=%7B%22onlyUnBlackened%22%3Atrue%2C%22categoryKeys%22%3A%5B%22771%22%2C%2210157%22%5D%2C%22tagKeys%22%3A%5B%2210001%22%5D%7D" target="_blank" rel="noopener">Slovakiana.sk — 346 nezačerněných hárků (1930)</a></li>
+            <li><a href="https://slovakiana.sk/scitacie-harky/cair-ko28rct" target="_blank" rel="noopener">Dům č. 25 (1044/71)</a> — <strong>Anna Rožníková (*24. 4. 1913)</strong>, dcera Jána (*1872) a Kataríny (*1875).</li>
+            <li><a href="https://slovakiana.sk/scitacie-harky/cair-ko28rz3" target="_blank" rel="noopener">Dům č. 172 (1044/219)</a> — <strong>Anna Rožníková (*8. 9. 1918)</strong>, dcera Štefana (*1883) a Márie (*1884).</li>
+            <li>Mezi 330 vlastníky domů v r. 1930 není žádný <strong>Semrád</strong> (pravděpodobný příchod Josefa Semráda odjinud).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REQUESTS -->
+    <section id="tab-requests" class="panel">
+      <div class="card" style="space-y:12px;">
+        <h2 style="margin-top:0;font-size:18px;">Přehled matričních žádostí (úplná znění jsou v <code>zadosti_matriky.md</code>)</h2>
+        <div class="source-grid">
+          <div class="source-card">
+            <h3>1. Hradec Králové (Souček / Ryba)</h3>
+            <div style="font-size:12px;color:var(--muted);"><code>posta@mmhk.cz</code> &bull; DS: <code>bebb2in</code></div>
+            <div class="req-pre" id="req1">Žádost o doslovný výpis z matriky narozených: František Souček, nar. 29. 4. 1924, Plotiště nad Labem (rodiče František Souček a Marie roz. Rybová).</div>
+            <button class="copy-btn" data-copy="req1">Kopírovat shrnutí</button>
+          </div>
+          <div class="source-card">
+            <h3>2. Louňovice pod Blaníkem (Kahoun)</h3>
+            <div style="font-size:12px;color:var(--muted);"><code>matrika@lounovicepodblanikem.cz</code></div>
+            <div class="req-pre" id="req2">Žádost o doslovný výpis: Marie Kahounová, nar. 6. 12. 1924, Louňovice čp. 35, Tom. IX, fol. 339 (rodiče František Kahoun a Marie roz. Horálková).</div>
+            <button class="copy-btn" data-copy="req2">Kopírovat shrnutí</button>
+          </div>
+          <div class="source-card">
+            <h3>3. Bělá pod Bezdězem / Čistá (Volák)</h3>
+            <div style="font-size:12px;color:var(--muted);"><code>matrika@mubela.cz</code> &bull; DS: <code>hy8bg5r</code></div>
+            <div class="req-pre" id="req3">Žádost o doslovný výpis: Zdeněk Volák, nar. 1. 4. 1937, Čistá okr. Mladá Boleslav, Čistá VI., str. 85 (rodiče Václav Volák a Božena roz. Kolocová).</div>
+            <button class="copy-btn" data-copy="req3">Kopírovat shrnutí</button>
+          </div>
+          <div class="source-card">
+            <h3>4. Dolná Súča, SR (Semrád / Rožník)</h3>
+            <div style="font-size:12px;color:var(--muted);"><code>podatelna@dolnasuca.sk</code> &bull; +421 32/659 31 50</div>
+            <div class="req-pre" id="req4">Žiadosť o výpis z matriky narodených: Helena Semrádová, nar. 28. 3. 1938, Dolná Súča (rodičia Josef Semrád a Anna rod. Rožníková).</div>
+            <button class="copy-btn" data-copy="req4">Kopírovat shrnutí</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Sestaveno ze 3 rodných listů a veřejně dostupných digitálních archivů (SOA Praha, SOA Hradec Králové, Slovakiana / SNA).</span>
+      <span>Aktualizováno: prosinec 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    const PEOPLE = [
+      // Gen 1
+      { id: 'you', gen: 1, name: 'Vy (Souček / Součková)', branch: 'soucek', status: 'confirmed', dates: '* 28. 3. 1982', place: 'Liberec', source: 'Zadání uživatele', note: 'Shoda dne a měsíce narození (28. 3.) s babičkou Helenou Volákovou roz. Semrádovou (*28. 3. 1938).' },
+      { id: 'marek', gen: 1, name: 'Marek Souček', branch: 'soucek', status: 'confirmed', dates: '* 17. 7. 1983', place: 'Liberec I – okresní nemocnice', source: 'RL MNV Liberec, sv. 72, roč. 1983, str. 96, ř. č. 826', note: 'Bydliště rodiny r. 1983: Liberec I, U náspu 546/1. Rodné číslo záměrně skryto pro bezpečné sdílení.' },
+
+      // Gen 2
+      { id: 'petr', gen: 2, name: 'Petr Souček', branch: 'soucek', status: 'confirmed', dates: '* 14. 5. 1955', place: 'Jablonné v Podještědí – nemocnice', source: 'RL MNV Jablonné v Podj., sv. III, 1955, str. 472, ř. č. 98', note: 'Elektromontér (1983), bydliště Liberec I, U náspu 546/1.' },
+      { id: 'helena', gen: 2, name: 'Helena Součková (roz. Voláková)', branch: 'volak', status: 'confirmed', dates: '* 25. 5. 1961', place: 'Česká Lípa', source: 'RL MNV Česká Lípa, sv. 12, 1961, str. 141, ř. č. 422', note: 'Zdravotní sestra (1983), bydliště Liberec I, U náspu 546/1.' },
+
+      // Gen 3
+      { id: 'fr_soucek_1924', gen: 3, name: 'František Souček', branch: 'soucek', status: 'confirmed', dates: '* 29. 4. 1924', place: 'Plotiště nad Labem (Hradec Králové)', source: 'RL Petra Součka (1962) & Marka Součka (1983)', note: 'Úředník, bydliště Zdislava čp. 250, okr. Liberec.' },
+      { id: 'marie_kah_1924', gen: 3, name: 'Marie Součková (roz. Kahounová)', branch: 'kahoun', status: 'confirmed', dates: '* 6. 12. 1924', place: 'Louňovice pod Blaníkem, čp. 35', source: 'RL Petra Součka & Louňovice 18, sken 67 (IX/339)', url: 'https://ebadatelna.soapraha.cz/d/8181/67', note: 'Šička, Zdislava čp. 250. Potvrzena v indexu narození v domě čp. 35; pravděpodobní sourozenci: František Karel (*1922), Karel (*1923), Jaroslava (*1926).' },
+      { id: 'zdenek_volak', gen: 3, name: 'Zdeněk Volák', branch: 'volak', status: 'confirmed', dates: '* 1. 4. 1937', place: 'Čistá, okr. Mladá Boleslav', source: 'RL Heleny Volákové (1961) & Bělá 36, sken 75 (Čistá VI./85)', url: 'https://ebadatelna.soapraha.cz/d/14863/75', note: 'Technik ČSD, bydliště Obora čp. 64, okr. Česká Lípa (1961).' },
+      { id: 'helena_semrad', gen: 3, name: 'Helena Voláková (roz. Semrádová)', branch: 'semrad', status: 'confirmed', dates: '* 28. 3. 1938', place: 'Dolná Súča, okr. Trenčín (SR)', source: 'RL Heleny Volákové (1961)', note: 'Učitelka, Obora čp. 64, okr. Česká Lípa (1961). Stejné datum narození (28. 3.) jako uživatel.' },
+
+      // Branch: Souček / Ryba
+      { id: 'fr_soucek_sr', gen: 4, name: 'František Souček (st.)', branch: 'soucek', status: 'confirmed', dates: 'před 1906?', place: 'Plotiště nad Labem?', source: 'RL Petra Součka (1962)', note: 'Otec dědečka Františka (*1924). Sňatek nenalezen v sign. 9716, 6659, 129-8107 ani 8110 → prověřit přes Matriční úřad HK.' },
+      { id: 'marie_rybova', gen: 4, name: 'Marie Součková (roz. Rybová)', branch: 'soucek', status: 'confirmed', dates: 'před 1906?', place: 'neznámé', source: 'RL Petra Součka (1962)', note: 'Matka dědečka Františka (*29. 4. 1924). Její rodiště je klíčem k nalezení místa sňatku rodičů.' },
+      { id: 'soucek_ctx', gen: 5, name: 'Starousedlí Součkové v Plotištích', branch: 'soucek', status: 'context', dates: '18.–19. stol.', place: 'Plotiště nad Labem (čp. 140, 86, 2, 25, 34, 237)', source: 'payne.cz, Encyklopedie Brna, 129-8107', note: 'Regionální kontext (neprokázané příbuzenství): 1773 Marie Součková Boučková, gruntovní zápisy 1777–1815, Součkova cihelna (1855), Ing. František Souček (*2. 10. 1881).' },
+
+      // Branch: Kahoun / Horálek
+      { id: 'fr_kahoun_1924', gen: 4, name: 'František Kahoun (otec Marie)', branch: 'kahoun', status: 'confirmed', dates: 'před 1906?', place: 'Louňovice pod Blaníkem?', source: 'RL Petra Součka (1962)', note: 'Na RL uveden společně s manželkou Marií roz. Horálkovou. Přímou návaznost potvrdí kniha Louňovice IX/339.' },
+      { id: 'marie_horalkova', gen: 4, name: 'Marie Kahounová (roz. Horálková)', branch: 'kahoun', status: 'confirmed', dates: 'před 1906?', place: 'mimo Louňovice?', source: 'RL Petra Součka (1962)', note: 'V louňovickém indexu narození (1872–1925) není žádné narození Horálkových → pravděpodobně pocházela z okolní farnosti.' },
+      { id: 'fr_kahoun_1897', gen: 4, name: 'František Kahoun (kandidát, čp. 35)', branch: 'kahoun', status: 'candidate', dates: '* 28. 1. 1897', place: 'Louňovice pod Blaníkem čp. 35', source: 'Louňovice 18, sken 65 (IX/128)', url: 'https://ebadatelna.soapraha.cz/d/8181/65', note: 'DOMNĚLÁ / NEJSILNĚJŠÍ SPOJKA: narodil se ve stejném domě čp. 35 jako Marie (*1924). Nutno potvrdit v knize IX, fol. 339.' },
+      { id: 'antonin_kah_1856', gen: 5, name: 'Antonín Kahoun & Františka Studničková', branch: 'kahoun', status: 'confirmed', dates: '* 29. 10. 1856 / * 4. 2. 1856', place: 'Louňovice čp. 77→35 / čp. 42', source: 'Louňovice 16, sken 161 (odd. 15. 6. 1886)', url: 'https://ebadatelna.soapraha.cz/d/8179/161', note: 'Zedník v čp. 35. Rodiče nevěsty: Jan Studnička (čp. 42) a Josefa roz. Vyskočilová (čp. 29).' },
+      { id: 'antonin_kah_1820', gen: 6, name: 'Antonín Kahoun & Kateřina Šimonová', branch: 'kahoun', status: 'confirmed', dates: '* 15. 10. 1820 / * 13. 4. 1830', place: 'Louňovice čp. 52→77 / Bejkovice čp. 24', source: 'Louňovice 10, sken 105 (odd. 31. 5. 1853)', url: 'https://ebadatelna.soapraha.cz/d/8174/105', note: 'Ponocný v Louňovicích. Rodiče nevěsty: Václav Šimon (kovář, Bejkovice) a Kateřina roz. Bártová.' },
+      { id: 'vaclav_kah_1771', gen: 7, name: 'Václav Kahoun & Kateřina Ondráková (Oudráková?)', branch: 'kahoun', status: 'confirmed', dates: '* cca 1771 / * cca 1772', place: 'Louňovice čp. 52/63', source: 'Louňovice 04, sken 96 (odd. 21. 11. 1797)', url: 'https://ebadatelna.soapraha.cz/d/8168/96', note: 'Krejčí a soused / měšťan louňovický. Příjmení matky Kateřiny (1820, sken 58): Anna Raduaowý/Radnowý? z Vlašimi čp. 4.' },
+      { id: 'vaclav_kah_sr', gen: 8, name: 'Václav Kahoun st. & † Jan Ondrák/Oudrák', branch: 'kahoun', status: 'confirmed', dates: 'cca 1740–1755', place: 'Louňovice pod Blaníkem', source: 'Louňovice 04, sken 96 (otcové r. 1797)', url: 'https://ebadatelna.soapraha.cz/d/8168/96', note: 'Oba uvedeni jako měšťané louňovičtí při sňatku dětí roku 1797.' },
+
+      // Branch: Volák / Koloc
+      { id: 'vaclav_volak_1902', gen: 4, name: 'Václav František Volák (kandidát)', branch: 'volak', status: 'candidate', dates: '* 8. 11. 1902 – † 29. 5. 1946', place: 'Čistá čp. 41', source: 'Bělá 14, sken 262 & EveryStone #615450', url: 'https://ebadatelna.soapraha.cz/d/3778/262', note: 'DOMNĚLÁ / VELMI PRAVDĚPODOBNÁ SPOJKA: odpovídá jménu, obci Čistá i úmrtí před r. 1961. Potvrdí zápis Čistá VI./85.' },
+      { id: 'bozena_kolocova', gen: 4, name: 'Božena Voláková (roz. Kolocová)', branch: 'volak', status: 'candidate', dates: '* 17. 5. 1911 – † 17. 1. 1997', place: 'mimo farnost Bělá (pohřbena v Čisté)', source: 'EveryStone #985495 (hrob spolu s Václavem)', url: 'https://everystone.co/graves/985495/bozena-volakova', note: 'Sňatek s Václavem Volákem nebyl v indexu Čisté (1916–1945) → pravděpodobně v domovské farnosti Kolocových.' },
+      { id: 'vaclav_volak_1857', gen: 5, name: 'Václav Volák & Anna Koliášová (ovd. Svačinová)', branch: 'volak', status: 'confirmed', dates: '* 2. 9. 1857 / * 3. 5. 1862', place: 'Čistá čp. 41 / Hrdlořezy čp. 53', source: 'Bělá 14, sken 118', url: 'https://ebadatelna.soapraha.cz/d/3778/118', note: 'Chalupník. Sňatek 11. 9. 1899 (pravd. Hrdlořezy). Otec Anny: Antonín Koliáš. Pozn. na okraji: 2. sňatek 18. 7. 1909 v Bukovně s Annou Jaglovou?' },
+      { id: 'jan_volak_1819', gen: 6, name: 'Jan Nepomuk Volák & Anna Dlouhá', branch: 'volak', status: 'confirmed', dates: '* 14. 3. 1819 / * 12. 5. 1835', place: 'Čistá čp. 33 / čp. 10', source: 'Bělá 21, sken 38 (odd. 29. 1. 1856)', url: 'https://ebadatelna.soapraha.cz/d/3785/38', note: 'Nádeník / sedlák. Rodiče nevěsty: Josef Dlouhý (domkař Čistá 10) a Kateřina roz. Nováková (Čistá 4).' },
+      { id: 'jan_volak_1790', gen: 7, name: 'Jan Volák & Kateřina Kabešová', branch: 'volak', status: 'confirmed', dates: 'kolem r. 1790–1800', place: 'Čistá čp. 33 / čp. 28', source: 'Bělá 14, sken 46', url: 'https://ebadatelna.soapraha.cz/d/3778/46', note: 'Sedlák v Čisté čp. 33. Kateřina byla dcerou † Pavla Kabeše (čp. 28) a Anny roz. Michler? z Golldorf/Holldorf?' },
+      { id: 'josef_volak_1760', gen: 8, name: 'Josef Volák & Alžběta Kabišová (ze Skalska)', branch: 'volak', status: 'confirmed', dates: 'odhad cca 1760–1775', place: 'Čistá čp. 33 / Skalsko', source: 'Bělá 14, sken 46 (prarodiče r. 1819)', url: 'https://ebadatelna.soapraha.cz/d/3778/46', note: 'Sedlák z Čisté čp. 33 — nejstarší dosud přímo doložený předek větve Volák.' },
+      { id: 'volak_ctx', gen: 9, name: 'Jiří Volák (primas Čisté r. 1743)', branch: 'volak', status: 'context', dates: 'doložen r. 1743', place: 'Čistá u Mladé Boleslavi', source: 'Kronika obce Čistá (metronet.cz)', note: 'Regionální kontext (neprokázané přímé příbuzenství, ale stejná obec i století).' },
+
+      // Branch: Semrád / Rožník
+      { id: 'josef_semrad', gen: 4, name: 'Josef Semrád', branch: 'semrad', status: 'confirmed', dates: 'před 1918?', place: 'pravděpodobně mimo Dolnou Súču', source: 'RL Heleny Volákové (1961)', note: 'V r. 1930 v Dolné Súči nebyl žádný vlastník domu se jménem Semrád → možný příchod z Čech/Moravy.' },
+      { id: 'anna_roznikova', gen: 4, name: 'Anna Semrádová (roz. Rožníková)', branch: 'semrad', status: 'confirmed', dates: 'před 1922?', place: 'Dolná Súča?', source: 'RL Heleny Volákové (1961)', note: 'Matka Heleny (*28. 3. 1938). V r. 1930 jsou v obci 2 nejsilnější kandidátky (viz níže).' },
+      { id: 'roznik_25', gen: 4, name: 'Kandidátka A: Anna Rožníková (dům č. 25)', branch: 'semrad', status: 'candidate', dates: '* 24. 4. 1913 (24 let v r. 1938)', place: 'Dolná Súča č. 25', source: 'Slovakiana 1930 — hárok 1044/71', url: 'https://slovakiana.sk/scitacie-harky/cair-ko28rct', note: 'Dcera Jána Rožníka (*29. 12. 1872, roľník a kolár) a Kataríny (*18. 4. 1875, odd. 8. 11. 1898). Sourozenci: Michal (*1907), Katarína (*1910), Jozef (*1915), Ján (*1919).' },
+      { id: 'roznik_172', gen: 4, name: 'Kandidátka B: Anna Rožníková (dům č. 172)', branch: 'semrad', status: 'candidate', dates: '* 8. 9. 1918 (19 let v r. 1938)', place: 'Dolná Súča č. 172', source: 'Slovakiana 1930 — hárok 1044/219', url: 'https://slovakiana.sk/scitacie-harky/cair-ko28rz3', note: 'Dcera Štefana Rožníka (*28. 4. 1883, roľník) a Márie (*28. 9. 1884, odd. 17. 1. 1906). Sourozenci: Mária (*1911), Štefan (*1913), Jozef (*1920), Ladislav (*1924).' },
+    ];
+
+    const byId = Object.fromEntries(PEOPLE.map(p => [p.id, p]));
+    let selectedId = 'you';
+
+    const STATUS_LABEL = {
+      confirmed: '<span class="badge badge-confirmed">● Potvrzeno</span>',
+      candidate: '<span class="badge badge-candidate">◌ Domnělá spojka</span>',
+      context: '<span class="badge badge-context">○ Kontext</span>'
+    };
+    const BRANCH_LABEL = {
+      soucek: 'Souček / Ryba', kahoun: 'Kahoun / Horálek', volak: 'Volák / Koloc', semrad: 'Semrád / Rožník'
+    };
+
+    function personButton(id) {
+      const p = byId[id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.id = id;
+      btn.className = `person-btn status-${p.status} ${selectedId === id ? 'selected' : ''}`;
+      btn.innerHTML = `
+        <div class="p-name">${p.name}</div>
+        <div class="p-meta">${p.dates}</div>
+        <div class="p-sub">${p.place}</div>
+      `;
+      btn.addEventListener('click', () => { selectedId = id; refreshSelection(); });
+      return btn;
+    }
+
+    function mountList(containerId, ids, isBranch = false) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      ids.forEach((id, idx) => {
+        const p = byId[id];
+        if (isBranch && idx > 0) {
+          const conn = document.createElement('div');
+          conn.className = `connector-down ${p.status === 'candidate' ? 'dashed' : ''}`;
+          conn.textContent = p.status === 'candidate' ? '▼ kandidátská spojka (ověřit)' : (p.status === 'context' ? '┆ historický kontext obce' : '▼ předkové (potvrzeno)');
+          el.appendChild(conn);
+        }
+        const wrap = document.createElement('div');
+        wrap.style.marginBottom = isBranch ? '4px' : '0';
+        wrap.appendChild(personButton(id));
+        el.appendChild(wrap);
+      });
+    }
+
+    function renderDetail() {
+      const p = byId[selectedId];
+      const panel = document.getElementById('detail-panel');
+      panel.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          ${STATUS_LABEL[p.status]}
+          <span style="font-size:11.5px;color:var(--muted);">${p.gen}. generace &bull; ${BRANCH_LABEL[p.branch]}</span>
+        </div>
+        <h2>${p.name}</h2>
+        <dl>
+          <dt>Data</dt><dd>${p.dates}</dd>
+          <dt>Místo</dt><dd>${p.place}</dd>
+          <dt>Zdroj</dt><dd>${p.source}${p.url ? ` — <a href="${p.url}" target="_blank" rel="noopener">otevřít sken / záznam ↗</a>` : ''}</dd>
+        </dl>
+        <div class="note-box">${p.note}</div>
+      `;
+    }
+
+    function refreshSelection() {
+      document.querySelectorAll('.person-btn, .bubble-node').forEach(b => {
+        b.classList.toggle('selected', b.dataset.id === selectedId);
+      });
+      renderDetail();
+    }
+
+    function renderTable(query = '') {
+      const q = query.trim().toLowerCase();
+      const rows = PEOPLE.filter(p => !q || `${p.name} ${p.dates} ${p.place} ${p.source} ${BRANCH_LABEL[p.branch]}`.toLowerCase().includes(q));
+      document.getElementById('tableCount').textContent = `Zobrazeno ${rows.length} z ${PEOPLE.length} záznamů`;
+      const tb = document.getElementById('tableBody');
+      tb.innerHTML = rows.map(p => `
+        <tr data-jump="${p.id}">
+          <td><strong>${p.gen}.</strong></td>
+          <td><strong>${p.name}</strong></td>
+          <td>${BRANCH_LABEL[p.branch]}</td>
+          <td>${STATUS_LABEL[p.status]}</td>
+          <td style="white-space:nowrap;">${p.dates}</td>
+          <td>${p.place}</td>
+          <td>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${p.source} ↗</a>` : p.source}</td>
+        </tr>
+      `).join('');
+      tb.querySelectorAll('[data-jump]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          selectedId = tr.dataset.jump;
+          setTab('tree');
+          refreshSelection();
+        });
+      });
+    }
+
+    function setTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    document.getElementById('searchInput').addEventListener('input', e => renderTable(e.target.value));
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        try { await navigator.clipboard.writeText(text); btn.textContent = 'Zkopírováno ✓'; setTimeout(() => btn.textContent = 'Kopírovat shrnutí', 1800); }
+        catch { btn.textContent = 'Vyberte text ručně'; }
+      });
+    });
+
+    const toggle = document.getElementById('themeToggle');
+    toggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      toggle.textContent = next === 'dark' ? 'Světlý režim' : 'Tmavý režim';
+    });
+
+    /* ===== HORIZONTAL BRANCHING BUBBLE PEDIGREE TREE ===== */
+    const BUBBLE_TREE = {
+      id: 'you', role: 'Vy (+ bratr Marek *1983)', title: 'Vy (Souček / Součková)', sub: '* 28. 3. 1982, Liberec', status: 'confirmed',
+      children: [
+        {
+          id: 'petr', role: 'Otec', title: 'Petr Souček', sub: '* 14. 5. 1955, Jablonné v P.', status: 'confirmed',
+          children: [
+            {
+              id: 'fr_soucek_1924', role: 'Dědeček (otc.)', title: 'František Souček', sub: '* 29. 4. 1924, Plotiště n. L.', status: 'confirmed',
+              children: [
+                {
+                  id: 'fr_soucek_sr', role: 'Pradědeček', title: 'František Souček (st.)', sub: 'Plotiště nad Labem?', status: 'confirmed',
+                  children: [
+                    { id: 'soucek_ctx', role: 'Kontext rodu', title: 'Starousedlí Součkové', sub: 'Plotiště čp. 140/86, 18.–19. st.', status: 'context' }
+                  ]
+                },
+                { id: 'marie_rybova', role: 'Prababička', title: 'Marie roz. Rybová', sub: 'rodiště k ověření (HK)', status: 'confirmed' }
+              ]
+            },
+            {
+              id: 'marie_kah_1924', role: 'Babička (otc.)', title: 'Marie roz. Kahounová', sub: '* 6. 12. 1924, Louňovice čp. 35', status: 'confirmed',
+              children: [
+                {
+                  id: 'fr_kahoun_1897', role: 'Pradědeček (kandidát)', title: 'František Kahoun', sub: '* 28. 1. 1897, Louňovice čp. 35', status: 'candidate',
+                  children: [
+                    {
+                      id: 'antonin_kah_1856', role: 'Prapradědeček', title: 'Antonín Kahoun', sub: '* 29. 10. 1856, zedník čp. 35', status: 'confirmed',
+                      children: [
+                        {
+                          id: 'antonin_kah_1820', role: 'Otec (6. gen.)', title: 'Antonín Kahoun', sub: '* 15. 10. 1820, ponocný', status: 'confirmed',
+                          children: [
+                            {
+                              id: 'vaclav_kah_1771', role: 'Otec (7. gen.)', title: 'Václav Kahoun', sub: '* ~1771, krejčí (odd. 1797)', status: 'confirmed',
+                              children: [
+                                { id: 'vaclav_kah_sr', role: 'Otec (8. gen.)', title: 'Václav Kahoun st.', sub: 'měšťan, cca 1740–1755', status: 'confirmed' }
+                              ]
+                            },
+                            {
+                              id: 'vaclav_kah_1771', role: 'Matka (7. gen.)', title: 'Kateřina Ondráková?', sub: '* ~1772 (Oudráková?)', status: 'confirmed',
+                              children: [
+                                { id: 'vaclav_kah_sr', role: 'Rodiče (8. gen.)', title: '† Jan Ondrák & Anna', sub: 'měšťan / Vlašim čp. 4', status: 'confirmed' }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          id: 'antonin_kah_1820', role: 'Matka (6. gen.)', title: 'Kateřina Šimonová', sub: '* 13. 4. 1830, Bejkovice 24', status: 'confirmed',
+                          children: [
+                            { id: 'antonin_kah_1820', role: 'Rodiče (7. gen.)', title: 'Václav Šimon & Kateřina', sub: 'kovář / roz. Bártová', status: 'confirmed' }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      id: 'antonin_kah_1856', role: 'Praprababička', title: 'Františka Studničková', sub: '* 4. 2. 1856, Louňovice 42', status: 'confirmed',
+                      children: [
+                        { id: 'antonin_kah_1856', role: 'Rodiče (6. gen.)', title: 'Jan Studnička & Josefa', sub: 'čp. 42 / roz. Vyskočilová', status: 'confirmed' }
+                      ]
+                    }
+                  ]
+                },
+                { id: 'marie_horalkova', role: 'Prababička', title: 'Marie roz. Horálková', sub: 'mimo Louňovice (ověřit)', status: 'confirmed' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'helena', role: 'Matka', title: 'Helena roz. Voláková', sub: '* 25. 5. 1961, Česká Lípa', status: 'confirmed',
+          children: [
+            {
+              id: 'zdenek_volak', role: 'Dědeček (mat.)', title: 'Zdeněk Volák', sub: '* 1. 4. 1937, Čistá (okr. MB)', status: 'confirmed',
+              children: [
+                {
+                  id: 'vaclav_volak_1902', role: 'Pradědeček (kandidát)', title: 'Václav Fr. Volák', sub: '* 8. 11. 1902 – † 29. 5. 1946', status: 'candidate',
+                  children: [
+                    {
+                      id: 'vaclav_volak_1857', role: 'Prapradědeček', title: 'Václav Volák', sub: '* 2. 9. 1857, Čistá 41', status: 'confirmed',
+                      children: [
+                        {
+                          id: 'jan_volak_1819', role: 'Otec (6. gen.)', title: 'Jan Nepomuk Volák', sub: '* 14. 3. 1819, Čistá 33', status: 'confirmed',
+                          children: [
+                            {
+                              id: 'jan_volak_1790', role: 'Otec (7. gen.)', title: 'Jan Volák', sub: 'sedlák, Čistá čp. 33', status: 'confirmed',
+                              children: [
+                                {
+                                  id: 'josef_volak_1760', role: 'Otec (8. gen.)', title: 'Josef Volák', sub: 'sedlák, Čistá 33 (~1760)', status: 'confirmed',
+                                  children: [
+                                    { id: 'volak_ctx', role: 'Kontext obce', title: 'Jiří Volák (primas)', sub: 'doložen v Čisté r. 1743', status: 'context' }
+                                  ]
+                                },
+                                { id: 'josef_volak_1760', role: 'Matka (8. gen.)', title: 'Alžběta roz. Kabišová', sub: 'ze Skalska (Kabiß)', status: 'confirmed' }
+                              ]
+                            },
+                            {
+                              id: 'jan_volak_1790', role: 'Matka (7. gen.)', title: 'Kateřina Kabešová', sub: 'Čistá čp. 28', status: 'confirmed',
+                              children: [
+                                { id: 'jan_volak_1790', role: 'Rodiče (8. gen.)', title: '† Pavel Kabeš & Anna', sub: 'čp. 28 / Michler?', status: 'confirmed' }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          id: 'jan_volak_1819', role: 'Matka (6. gen.)', title: 'Anna roz. Dlouhá', sub: '* 12. 5. 1835, Čistá 10', status: 'confirmed',
+                          children: [
+                            { id: 'jan_volak_1819', role: 'Rodiče (7. gen.)', title: 'Josef Dlouhý & Kateřina', sub: 'čp. 10 / roz. Nováková 4', status: 'confirmed' }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      id: 'vaclav_volak_1857', role: 'Praprababička', title: 'Anna roz. Koliášová', sub: '* 3. 5. 1862, Hrdlořezy 53', status: 'confirmed',
+                      children: [
+                        { id: 'vaclav_volak_1857', role: 'Otec (6. gen.)', title: 'Antonín Koliáš', sub: 'domkař, Hrdlořezy čp. 53', status: 'confirmed' }
+                      ]
+                    }
+                  ]
+                },
+                { id: 'bozena_kolocova', role: 'Prababička (kandidát)', title: 'Božena roz. Kolocová', sub: '* 17. 5. 1911 – † 17. 1. 1997', status: 'candidate' }
+              ]
+            },
+            {
+              id: 'helena_semrad', role: 'Babička (mat.)', title: 'Helena roz. Semrádová', sub: '* 28. 3. 1938, Dolná Súča', status: 'confirmed',
+              children: [
+                { id: 'josef_semrad', role: 'Pradědeček', title: 'Josef Semrád', sub: 'pravd. mimo Dolnou Súču', status: 'confirmed' },
+                {
+                  id: 'anna_roznikova', role: 'Prababička', title: 'Anna roz. Rožníková', sub: 'Dolná Súča (2 kandidátky)', status: 'confirmed',
+                  children: [
+                    { id: 'roznik_25', role: 'Kandidátka A (č. 25)', title: 'Anna Rožníková', sub: '* 24. 4. 1913 (Ján & Katarína)', status: 'candidate' },
+                    { id: 'roznik_172', role: 'Kandidátka B (č. 172)', title: 'Anna Rožníková', sub: '* 8. 9. 1918 (Štefan & Mária)', status: 'candidate' }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    let bubbleZoom = 0.9;
+    function renderBubbleTree() {
+      const canvas = document.getElementById('bubbleCanvas');
+      const svg = document.getElementById('bubbleSvg');
+      canvas.querySelectorAll('.bubble-node').forEach(n => n.remove());
+
+      const NODE_W = 214, NODE_H = 68, COL_GAP = 54, ROW_GAP = 16;
+      let leafY = 0;
+      let maxDepth = 0;
+
+      function layout(node, depth) {
+        node.depth = depth;
+        if (depth > maxDepth) maxDepth = depth;
+        if (!node.children || node.children.length === 0) {
+          node.y = leafY;
+          leafY += NODE_H + ROW_GAP;
+        } else {
+          node.children.forEach(c => layout(c, depth + 1));
+          const first = node.children[0].y;
+          const last = node.children[node.children.length - 1].y;
+          node.y = (first + last) / 2;
+        }
+        node.x = depth * (NODE_W + COL_GAP);
+      }
+
+      layout(BUBBLE_TREE, 0);
+      const totalW = (maxDepth + 1) * (NODE_W + COL_GAP) + 20;
+      const totalH = leafY + 20;
+      canvas.style.width = totalW + 'px';
+      canvas.style.height = totalH + 'px';
+      canvas.style.transform = `scale(${bubbleZoom})`;
+      svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+      svg.setAttribute('width', totalW);
+      svg.setAttribute('height', totalH);
+
+      const paths = [];
+      function draw(node) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = node.id;
+        btn.className = `bubble-node status-${node.status} ${selectedId === node.id ? 'selected' : ''}`;
+        btn.style.left = node.x + 'px';
+        btn.style.top = node.y + 'px';
+        btn.innerHTML = `
+          <div class="bn-role">${node.role}</div>
+          <div class="bn-name">${node.title}</div>
+          <div class="bn-sub">${node.sub}</div>
+        `;
+        btn.addEventListener('click', () => { selectedId = node.id; refreshSelection(); });
+        canvas.appendChild(btn);
+
+        if (node.children) {
+          const x1 = node.x + NODE_W;
+          const y1 = node.y + NODE_H / 2;
+          node.children.forEach(c => {
+            const x2 = c.x;
+            const y2 = c.y + NODE_H / 2;
+            const mx = (x1 + x2) / 2;
+            const color = c.status === 'candidate' ? 'var(--candidate)' : (c.status === 'context' ? 'var(--context)' : 'var(--confirmed)');
+            const dash = c.status === 'candidate' ? 'stroke-dasharray="6,4"' : (c.status === 'context' ? 'stroke-dasharray="2,4"' : '');
+            paths.push(`<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="2" ${dash} opacity="0.8" />`);
+            draw(c);
+          });
+        }
+      }
+      draw(BUBBLE_TREE);
+      svg.innerHTML = paths.join('');
+    }
+
+    function setZoom(z) {
+      bubbleZoom = Math.max(0.5, Math.min(1.5, Math.round(z * 10) / 10));
+      document.getElementById('bubbleCanvas').style.transform = `scale(${bubbleZoom})`;
+      document.getElementById('zoomLabel').textContent = Math.round(bubbleZoom * 100) + '%';
+    }
+    document.getElementById('zoomIn').addEventListener('click', () => setZoom(bubbleZoom + 0.1));
+    document.getElementById('zoomOut').addEventListener('click', () => setZoom(bubbleZoom - 0.1));
+    document.getElementById('zoomReset').addEventListener('click', () => setZoom(1.0));
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('mode-bubbles').classList.toggle('hidden-view', mode !== 'bubbles');
+        document.getElementById('mode-compact').classList.toggle('hidden-view', mode !== 'compact');
+        document.getElementById('zoomControls').classList.toggle('hidden-view', mode !== 'bubbles');
+      });
+    });
+
+    mountList('gen1-nodes', ['you', 'marek']);
+    mountList('gen2-nodes', ['petr', 'helena']);
+    mountList('gen3-nodes', ['fr_soucek_1924', 'marie_kah_1924', 'zdenek_volak', 'helena_semrad']);
+    mountList('branch-soucek', ['fr_soucek_sr', 'marie_rybova', 'soucek_ctx'], true);
+    mountList('branch-kahoun', ['fr_kahoun_1924', 'marie_horalkova', 'fr_kahoun_1897', 'antonin_kah_1856', 'antonin_kah_1820', 'vaclav_kah_1771', 'vaclav_kah_sr'], true);
+    mountList('branch-volak', ['vaclav_volak_1902', 'bozena_kolocova', 'vaclav_volak_1857', 'jan_volak_1819', 'jan_volak_1790', 'josef_volak_1760', 'volak_ctx'], true);
+    mountList('branch-semrad', ['josef_semrad', 'anna_roznikova', 'roznik_25', 'roznik_172'], true);
+    renderBubbleTree();
+    renderDetail();
+    renderTable();
+  </script>
+</body>
+</html>
